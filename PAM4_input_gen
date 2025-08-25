@@ -1,0 +1,36 @@
+import random
+
+def generate_random_pwl(ui_ps=20, rise_ps=5, num_ui=50, levels=[0, 0.2, 0.4, 0.6]):
+    """
+    랜덤 PWL 소스 생성기
+    ui_ps  : 1 UI 길이 (ps)
+    rise_ps: 전이 시간 (ps)
+    num_ui : 총 UI 개수
+    levels : PAM4 전압 레벨 목록
+    """
+    pwl_points = []
+    t = 0
+    # 초기 전압
+    v_prev = random.choice(levels)
+    pwl_points.append((t, v_prev))
+
+    for i in range(num_ui):
+        # 1 UI 동안 유지 후 전이
+        t_hold = t + (ui_ps - rise_ps)
+        pwl_points.append((t_hold, v_prev))
+
+        # 다음 값 랜덤 선택
+        v_next = random.choice(levels)
+        t = t + ui_ps
+        pwl_points.append((t, v_next))
+        v_prev = v_next
+
+    # 한 줄짜리 PWL 문자열로 변환
+    pwl_str = "Vpam in<7> 0 PWL(" + " ".join(f"{time}p {volt}" for time, volt in pwl_points) + " )"
+    return pwl_str
+
+
+# 실행 예시
+if __name__ == "__main__":
+    pwl_code = generate_random_pwl(ui_ps=20, rise_ps=5, num_ui=600)
+    print(pwl_code)
